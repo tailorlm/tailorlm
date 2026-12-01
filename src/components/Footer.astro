@@ -12,6 +12,7 @@ const copy = {
   zh: {
     tagline: "量体裁模。开源 LLM 后训练、评测与交付。",
     pricing: "定价",
+    samples: "样例",
     contact: "联系",
     privacy: "隐私政策",
     terms: "服务条款",
@@ -20,6 +21,7 @@ const copy = {
   en: {
     tagline: "Custom models, fitted to your business.",
     pricing: "Pricing",
+    samples: "Samples",
     contact: "Contact",
     privacy: "Privacy",
     terms: "Terms",
@@ -42,6 +44,7 @@ const mailtoHref = mailto(lang === "en" ? "TailorLM free problem review" : "Tail
       <a href={mailtoHref}>{site.email}</a>
       <a href={site.github} rel="noreferrer">GitHub</a>
       <a href={localePath(lang, "/pricing")}>{t.pricing}</a>
+      <a href={localePath(lang, "/samples")}>{t.samples}</a>
       <a href={localePath(lang, "/contact")}>{t.contact}</a>
       <a href={localePath(lang, "/privacy")}>{t.privacy}</a>
       <a href={localePath(lang, "/terms")}>{t.terms}</a>
