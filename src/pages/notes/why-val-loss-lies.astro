@@ -1,0 +1,33 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import TechnicalNote from "../../components/TechnicalNote.astro";
+
+const title = "Why Validation Loss Lied at 0.00791 — TailorLM";
+const description =
+  "Unedited Gate-2 post-mortem on Qwen2.5-1.5B: validation loss fell to 0.00791 and held-out accuracy rose +30.0 pp, yet 3 deterministic failure classes blocked production release.";
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: "Why validation loss lied at 0.00791: 22 held-out failures on Qwen2.5-1.5B",
+  datePublished: "2026-12-01",
+  inLanguage: "en",
+  description,
+  author: {
+    "@type": "Organization",
+    name: "TailorLM",
+    url: "https://tailorlm.mcocdaa.com",
+  },
+  mainEntityOfPage: "https://tailorlm.mcocdaa.com/notes/why-val-loss-lies/",
+};
+---
+
+<Layout
+  lang="en"
+  ogType="article"
+  title={title}
+  description={description}
+  extraJsonLd={articleJsonLd}
+>
+  <TechnicalNote lang="en" />
+</Layout>

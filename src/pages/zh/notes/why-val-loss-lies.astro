@@ -1,0 +1,33 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+import TechnicalNote from "../../../components/TechnicalNote.astro";
+
+const title = "为什么验证 loss 降到 0.00791 仍挂了 22 题 — TailorLM";
+const description =
+  "Qwen2.5-1.5B 内部 Gate-2 复盘：验证 loss 收敛到 0.00791、130 题冻结评测涨 +30.0 pp，但仍因权属反转、越权拍板与跨语言尾缀泄漏被拦截上线。";
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: "为什么验证 loss 降到 0.00791，130 题冻结评测仍挂了 22 题",
+  datePublished: "2026-12-01",
+  inLanguage: "zh-CN",
+  description,
+  author: {
+    "@type": "Organization",
+    name: "TailorLM",
+    url: "https://tailorlm.mcocdaa.com",
+  },
+  mainEntityOfPage: "https://tailorlm.mcocdaa.com/zh/notes/why-val-loss-lies/",
+};
+---
+
+<Layout
+  lang="zh"
+  ogType="article"
+  title={title}
+  description={description}
+  extraJsonLd={articleJsonLd}
+>
+  <TechnicalNote lang="zh" />
+</Layout>

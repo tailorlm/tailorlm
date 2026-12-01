@@ -9,6 +9,7 @@ const { lang = "en" } = Astro.props as Props;
 const isEn = lang === "en";
 const contactHref = localePath(lang, "/contact");
 const pricingHref = localePath(lang, "/pricing");
+const noteHref = localePath(lang, "/notes/why-val-loss-lies");
 
 const t = isEn
   ? {
@@ -17,6 +18,7 @@ const t = isEn
       lead: "This is our internal self-001 Gate-2 rehearsal on Qwen/Qwen2.5-1.5B-Instruct (bfloat16). It cleared our rehearsal target (+30.0 pp overall, +7.5 pp general regression), yet still fell short of Gate-4 (90–95% production bar) on three dimensions — shown below unedited so you see how our evaluation and honesty work before spending anything.",
       badgeLabel: "Gate-2 Rehearsal Passed · Gate-4 Commercial Bar Missed (1.5B Cap)",
       badgeDesc: "Rubric archived 2026-11-14 (sha256: 59a9d787…b433c). Never passed off as a client engagement.",
+      badgeNoteLink: "Read the full post-mortem: why val_loss=0.00791 still failed 22 cases →",
       factsLabel: "01",
       factsHeading: "Rehearsal setup & resource log",
       facts: [
@@ -137,6 +139,7 @@ const t = isEn
       lead: "这是我们在 Qwen/Qwen2.5-1.5B-Instruct (bfloat16) 上跑通的内部一号闭环演练（self-001 Gate-2）。它通过了演练门槛（域内 +30.0 pp、通用回归 +7.5 pp），但在 3 项上诚实未达 Gate-4（90–95% 正式商业线）——以下全部如实公开，供你在花钱前判断我们的评测和交付标准。",
       badgeLabel: "Gate-2 内部演练通过 · 诚实未达 Gate-4 90–95% 商业发布线（受限于 1.5B 容量）",
       badgeDesc: "评测集冻结于 2026-11-14（sha256: 59a9d787…b433c）。绝不把内部演练包装成付费客户案例。",
+      badgeNoteLink: "阅读完整复盘：为什么 val_loss=0.00791 仍挂了 22 题 →",
       factsLabel: "01",
       factsHeading: "演练配置与资源实测记录",
       facts: [
@@ -264,6 +267,7 @@ const regStyle = `--label-2: "${t.regCols[1]}"; --label-3: "${t.regCols[2]}"; --
     <div class="honesty-banner" role="note">
       <strong>{t.badgeLabel}</strong>
       <span>{t.badgeDesc}</span>
+      <a class="honesty-link" href={noteHref}>{t.badgeNoteLink}</a>
     </div>
   </div>
 </section>
@@ -445,6 +449,19 @@ const regStyle = `--label-2: "${t.regCols[1]}"; --label-3: "${t.regCols[2]}"; --
   .honesty-banner span {
     font-size: 13px;
     color: var(--muted);
+  }
+
+  .honesty-link {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    justify-self: start;
+  }
+
+  .honesty-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .fact-card h3 {

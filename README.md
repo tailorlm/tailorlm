@@ -8,7 +8,7 @@
 
 TailorLM is a post-training studio for open-source LLMs. Start with a free problem review (`$0`), lock a baseline test set (`$2` limited queued, reg. `$15`), and settle fees at the end on delivery/acceptance — only training when the evidence justifies it. Acceptance is measured on a held-out test set — not on a loss curve.
 
-[Website](https://tailorlm.mcocdaa.com/) · [中文站](https://tailorlm.mcocdaa.com/zh/) · [中文](#中文) · [Services](#services) · [How we work](#how-we-work) · [Contact](#contact)
+[Website](https://tailorlm.mcocdaa.com/) · [Samples](https://tailorlm.mcocdaa.com/samples/) · [Post-mortem](https://tailorlm.mcocdaa.com/notes/why-val-loss-lies/) · [中文站](https://tailorlm.mcocdaa.com/zh/) · [中文样例](https://tailorlm.mcocdaa.com/zh/samples/) · [Services](#services) · [How we work](#how-we-work) · [Contact](#contact)
 
 ## Services
 

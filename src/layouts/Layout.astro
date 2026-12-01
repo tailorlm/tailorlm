@@ -12,20 +12,27 @@ interface Props {
   description?: string;
   lang?: Lang;
   noindex?: boolean;
+  ogType?: "website" | "article";
+  extraJsonLd?: Record<string, unknown>;
 }
 
-const { lang = "en", noindex = false } = Astro.props as Props;
+const {
+  lang = "en",
+  noindex = false,
+  ogType = "website",
+  extraJsonLd,
+} = Astro.props as Props;
 
 const copy = {
   zh: {
     title: "TailorLM — 开源 LLM 后训练与评测服务",
     description:
-      "TailorLM 为有明确任务和数据的团队做开源 LLM 后训练：先诊断，再训练，用可复现的评测验收。",
+      "TailorLM 为有明确任务和数据的团队做开源 LLM 后训练：先免费看 3 个真实错例，零预付定金建固定评测集，按实测验收、结尾交付结账。",
   },
   en: {
     title: "TailorLM — Post-training for open-source LLMs",
     description:
-      "TailorLM is a post-training studio for open-source LLMs. We diagnose first, train only when the evidence supports it, and accept on a held-out test set.",
+      "TailorLM is a post-training studio for open-source LLMs. Start with a free problem review, lock a held-out test set, train only with evidence, and pay on delivery.",
   },
 } as const;
 
@@ -78,7 +85,7 @@ const jsonLd = {
     }
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content={languages[lang].ogLocale} />
@@ -89,6 +96,7 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {extraJsonLd && <script type="application/ld+json" set:html={JSON.stringify(extraJsonLd)} />}
     <title>{title}</title>
   </head>
   <body>

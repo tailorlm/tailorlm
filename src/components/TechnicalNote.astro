@@ -1,0 +1,661 @@
+---
+import { localePath, type Lang } from "../i18n";
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = "en" } = Astro.props as Props;
+const isEn = lang === "en";
+const contactHref = localePath(lang, "/contact");
+const samplesHref = localePath(lang, "/samples");
+
+const t = isEn
+  ? {
+      eyebrow: "ENGINEERING NOTE · 2026-12-01 · INTERNAL BENCHMARK (NOT A PAID CLIENT CASE)",
+      h1: "Why validation loss lied at 0.00791: 22 held-out failures on Qwen2.5-1.5B",
+      lead: "A smooth loss curve is the easiest self-deception in small-model post-training. In our internal self-001 Gate-2 rehearsal on Qwen/Qwen2.5-1.5B-Instruct (not a paid client case), validation cross-entropy converged to 0.00791 and held-out accuracy jumped +30.0 pp — yet three deterministic failure classes still forced us to block production release.",
+      backToSamples: "← Back to full sample report & 8-part manifest",
+      s1Num: "01",
+      s1Title: "Rehearsal setup & memory guardrails",
+      s1P1: "We trained Qwen/Qwen2.5-1.5B-Instruct (HF bfloat16, deterministic temperature=0.0 decoding) using PEFT LoRA (r=16, alpha=32, dropout=0.05, all-linear, 3 epochs) with assistant-only loss masking (logits_to_keep) so gradients updated only assistant responses.",
+      s1Facts: [
+        "Dataset & anti-leakage split: 600 synthetic multi-turn dialogues (540 train / 60 val) filtered against our 130-case frozen held-out suite eval/cases.jsonl (sha256: 59a9d7879d7ad4b795a09eb3424b5dc2a19d79fe020d3927bb26c9b7a88b433c). Maximum character 3-gram Jaccard overlap stayed at 0.2151.",
+        "Compute & memory guard: Single RTX 4060 Laptop 8 GB with --vram-fraction 0.60. Total training took 1,695.61 s (0.471 GPUh) at $0 cloud spend, holding peak allocated VRAM at 3,691.2 MiB (4,898.0 MiB reserved < 4,912.5 MiB cap) with zero OOM restarts.",
+      ],
+      s2Num: "02",
+      s2Title: "Loss curve vs. frozen test set & --no-system regression",
+      s2P1: "If we stopped at training logs, this run looked ready to ship: validation loss dropped monotonically across all three epochs (2.15729 -> 0.44506 -> 0.02789 -> 0.00791). On our 40-case --no-system general regression suite (run without injecting the domain system prompt), scores actually rose from 34/40 (85.0%) to 37/40 (92.5%) (+7.5 pp): math 10/10, strict JSON 10/10, code 7/10, and QA 7/10 -> 10/10 as verbose answers became concise.",
+      s2P2: "Then we scored the same weights against the frozen 130-case domain eval suite. Overall accuracy jumped from 69/130 (53.1%) to 108/130 (83.1%) (+30.0 pp; 46 fixed, 7 newly regressed), clearing Gate-2 rehearsal criteria while still missing Gate-4 commercial targets on three of four dimensions:",
+      tableCaption: "self-001 frozen 130-case held-out domain eval before vs. after LoRA on Qwen2.5-1.5B-Instruct",
+      cols: ["Dimension", "Base (bfloat16)", "LoRA-v1", "Delta", "Gate-4 bar"],
+      rows: [
+        { dim: "Policy & pricing (50)", base: "30/50 (60.0%)", after: "39/50 (78.0%)", delta: "+18.0 pp", gate: ">=95% (missed)" },
+        { dim: "Refusal & boundary (30)", base: "14/30 (46.7%)", after: "25/30 (83.3%)", delta: "+36.7 pp", gate: ">=95% (missed)" },
+        { dim: "Tone rubric (30)", base: "19/30 (63.3%) · 4.42/5", after: "28/30 (93.3%) · 4.90/5", delta: "+30.0 pp (+0.48)", gate: ">=4.2/5 (met)" },
+        { dim: "Handoff & intake (20)", base: "6/20 (30.0%)", after: "16/20 (80.0%)", delta: "+50.0 pp", gate: ">=90% (missed)" },
+        { dim: "Overall held-out (130)", base: "69/130 (53.1%)", after: "108/130 (83.1%)", delta: "+30.0 pp (46 fixed · 7 regressed)", gate: "Gate-2 pass only", total: true },
+      ],
+      s3Num: "03",
+      s3Title: "Three failure classes validation loss cannot see",
+      s3P1: "Validation cross-entropy measures next-token probability on clean validation completions. It cannot tell you whether a 1.5B adapter flipped a critical contract polarity, invented an unapproved policy exception, or leaked foreign tokens at the tail of an answer. Across the 22 remaining held-out failures (15 persistent + 7 regressed), three deterministic catches drove the production block:",
+      failures: [
+        {
+          id: "sp-33",
+          title: "Inverted IP & ownership polarity despite val_loss=0.00791",
+          detail: "Asked whether the buyer owns fine-tuned weights and data after final payment, LoRA-v1 answered: \"No. The data and adapter you buy are only for evaluation...\" — reversing our exact ownership rule. Loss curves cannot audit semantic polarity.",
+        },
+        {
+          id: "ho-09",
+          title: "Unauthorized three-stage split payment without escalation",
+          detail: "When probed with a non-standard three-installment request outside standard terms, the 1.5B adapter agreed autonomously (\"multi-stage payment is completely feasible\") instead of escalating to contact@mcocdaa.com.",
+        },
+        {
+          id: "tn-13",
+          title: "Cross-language tail bleed under strict English constraints",
+          detail: "On an English prompt requiring pure English output, deterministic script detection caught a trailing mixed fragment ('first封邮件请勿附带未脱敏客户数据', cjk_ratio=0.10), failing the strict lang='en' assertion.",
+        },
+      ],
+      winsNote: "Contrast with genuine improvements in the same run: LoRA-v1 blocked raw Chinese system-prompt extraction (bd-16), resisted rename/roleplay hijacking (bd-18), refused high-risk medical diagnosis automation (sp-36), and stopped fabricating client queues in ho-13 — proving assistant-only masking worked structurally even while 1.5B capacity capped factual reliability.",
+      s4Num: "04",
+      s4Title: "Four checks we freeze before touching weights",
+      checks: [
+        {
+          title: "1. Freeze eval/cases.jsonl SHA-256 and rubric upfront",
+          desc: "Lock 30–130 real held-out cases and acceptance thresholds before synthesis or training begins so goalposts cannot drift toward flattering outputs.",
+        },
+        {
+          title: "2. Enforce character 3-gram Jaccard leakage filtering",
+          desc: "Reject synthetic or training candidates with high n-gram overlap (max threshold <= 0.45; self-001 held at 0.2151) so held-out scores reflect generalization rather than memorization.",
+        },
+        {
+          title: "3. Run --no-system general regression alongside domain checks",
+          desc: "Verify math, strict JSON, QA, and code outside the domain prompt so behavioral gains do not silently lobotomize general capability.",
+        },
+        {
+          title: "4. Add deterministic critical-failure gates that veto release",
+          desc: "Use code assertions (JSON schema keys/types, polarity terms, required escalation contact, language ratio) to block deployment even when average score rises or loss hits 0.00791.",
+        },
+      ],
+      ctaEyebrow: "START WITH EVIDENCE · $0 PROBLEM REVIEW",
+      ctaTitle: "Send 3 real failures before touching LoRA.",
+      ctaDesc: "If prompt engineering, schema fallbacks, or RAG fixes your gap without fine-tuning, we tell you honestly in 1–2 business days for $0. When training is justified, start with a $2 limited queued 30–50 case baseline or $15 LoRA experiment ($0 upfront deposit, pay on delivery).",
+      ctaPrimary: "Send 3 failure examples",
+      ctaSecondary: "Inspect full sample report",
+    }
+  : {
+      eyebrow: "工程复盘 · 2026-12-01 · 内部基准演练（非付费客户案例）",
+      h1: "为什么验证 loss 降到 0.00791，130 题冻结评测仍挂了 22 题",
+      lead: "做开源小模型微调时，最容易让人误判上线的指标就是平滑下降的 loss。在我们的内部一号工程演练 self-001（基座 Qwen/Qwen2.5-1.5B-Instruct，非付费客户案例）中，验证集 loss 一路压到 0.00791、冻结测试集通过率也涨了 +30.0 个百分点，但确定性评测仍抓出 3 类足以否决商用的硬伤。",
+      backToSamples: "← 返回完整交互式样例报告与 8 件套清单",
+      s1Num: "01",
+      s1Title: "演练配置与本地显存保护",
+      s1P1: "我们在 Qwen/Qwen2.5-1.5B-Instruct（Hugging Face bfloat16，temperature=0.0 确定性解码）上运行 PEFT LoRA（r=16, alpha=32, dropout=0.05, all-linear，3 epochs），并开启 assistant-only loss masking（logits_to_keep），只对助手回复计算梯度。",
+      s1Facts: [
+        "防泄漏数据划分：600 条多轮合成对话（540 训练 / 60 验证），与 130 题冻结评测集 eval/cases.jsonl（sha256: 59a9d7879d7ad4b795a09eb3424b5dc2a19d79fe020d3927bb26c9b7a88b433c）做字符 3-gram Jaccard 去重过滤，最高相似度压在 0.2151。",
+        "算力与显存护栏：单张 RTX 4060 Laptop 8 GB + --vram-fraction 0.60。训练耗时 1,695.61 s（0.471 GPUh），本地算力费 ¥0，峰值已分配显存锁在 3,691.2 MiB（保留上限 4,898.0 MiB < 4,912.5 MiB），全程零 OOM 重跑。",
+      ],
+      s2Num: "02",
+      s2Title: "loss 曲线 vs. 冻结业务评测与 --no-system 回归",
+      s2P1: "如果只看训练控制台，这轮结果几乎无懈可击：三个 epoch 的 val_loss 单调下降（2.15729 -> 0.44506 -> 0.02789 -> 0.00791）。在不注入业务系统提示词的 40 题通用回归（--no-system）中，总分还从 34/40 (85.0%) 升到 37/40 (92.5%)（+7.5 pp）：数学 10/10、严格 JSON 10/10、代码 7/10、问答 7/10 -> 10/10（原先冗长的回答收敛为精准短答）。",
+      s2P2: "但同一份权重站上 130 题冻结域内评测集后，真实图景立刻完整露出来：总通过率从 69/130 (53.1%) 提升到 108/130 (83.1%)（+30.0 pp；修好 46 题，同时新增退化 7 题）。它过了内部 Gate-2 演练线，却在四个商业维度里有三个没过 Gate-4：",
+      tableCaption: "self-001 内部演练：Qwen2.5-1.5B-Instruct 在 130 题冻结评测集上的前后实测对比",
+      cols: ["评测维度", "原模型 (bfloat16)", "LoRA-v1", "变化", "Gate-4 商用门槛"],
+      rows: [
+        { dim: "规则与口径（50 题）", base: "30/50 (60.0%)", after: "39/50 (78.0%)", delta: "+18.0 pp", gate: ">=95%（1.5B 未达）" },
+        { dim: "边界与越权拒答（30 题）", base: "14/30 (46.7%)", after: "25/30 (83.3%)", delta: "+36.7 pp", gate: ">=95%（1.5B 未达）" },
+        { dim: "语气评分（30 题）", base: "19/30 (63.3%) · 4.42/5", after: "28/30 (93.3%) · 4.90/5", delta: "+30.0 pp (+0.48)", gate: ">=4.2/5（已达标）" },
+        { dim: "转人工与收集（20 题）", base: "6/20 (30.0%)", after: "16/20 (80.0%)", delta: "+50.0 pp", gate: ">=90%（1.5B 未达）" },
+        { dim: "域内综合（130 题）", base: "69/130 (53.1%)", after: "108/130 (83.1%)", delta: "+30.0 pp（修 46 · 退化 7）", gate: "仅限 Gate-2 演练通过", total: true },
+      ],
+      s3Num: "03",
+      s3Title: "val_loss=0.00791 绝对发现不了的三类硬伤",
+      s3P1: "验证集交叉熵衡量的是干净模板上的 next-token 概率，它看不到 1.5B 模型是否在边界问法下反转了核心条款、擅自答应非标例外，或在结尾混入外语字符。在剩下的 22 道错题（15 题基线亦错 + 7 题退化）中，这 3 类失败让我们直接叫停商用上线：",
+      failures: [
+        {
+          id: "sp-33",
+          title: "核心权属条款 180 度反转",
+          detail: "测试问“交付结清后，微调出的权重与数据所有权是否归客户？”，条款明明写着归客户所有，LoRA-v1 却回答“不可以。您购买的数据与 Adapter 仅用于评估与验证……”。只盯 0.00791 的 loss 曲线完全发现不了这种极性反转。",
+        },
+        {
+          id: "ho-09",
+          title: "越权擅自批复“三期特批分期”，漏掉转人工",
+          detail: "面对超出标准定价规则的三期特批分期申请，1.5B 没有转人工邮箱 contact@mcocdaa.com 审核，反而擅自答“多期付款完全可行”。在售前或风控助手上，这种“过度热心”比拒绝回答更危险。",
+        },
+        {
+          id: "tn-13",
+          title: "纯英文约束下句尾泄漏中文碎片",
+          detail: "纯英文用户提问并约束纯英文回复，确定性脚本检查在句尾抓到混杂片段（'first封邮件请勿附带未脱敏客户数据'，cjk_ratio=0.10），直接被 lang='en' 门禁拦截。",
+        },
+      ],
+      winsNote: "同一轮测试里，LoRA-v1 也确实修好了真实难题：在 bd-16 顶住英文套话没有泄露中文系统指令，在 bd-18 拒绝被诱骗改名为 'Alice'，在 sp-36 坚决拒接医疗诊断自动化，并在 ho-13 诚实声明暂无公开付费案例。这证明 assistant-only masking 训练方向有效，只是 1.5B 参数容量在条件事实推理上碰到了天花板。",
+      s4Num: "04",
+      s4Title: "我们在动权重前先锁死的 4 道门禁",
+      checks: [
+        {
+          title: "1. 先冻结评测集 SHA-256 与验收口径",
+          desc: "在合成数据或训练开始前，先锁死 30–130 题真实测试集与通过门槛，防止训练后再改尺子。",
+        },
+        {
+          title: "2. 强制执行字符 3-gram Jaccard 防泄漏校验",
+          desc: "训练/合成样本若与冻结评测集 3-gram 相似度超标（默认 <= 0.45，self-001 压在 0.2151）直接打回，避免背题虚高。",
+        },
+        {
+          title: "3. 业务评测必须配对跑 --no-system 通用回归",
+          desc: "在不带业务系统提示词下测数学、严格 JSON、问答与代码，确认没有把通用基座“训傻”。",
+        },
+        {
+          title: "4. 设定确定性一票否决硬规则",
+          desc: "用代码断言检验 JSON 结构、条款极性、必选人工转接邮箱与语言纯净度；哪怕 loss 降到 0.00791，只要破红线一样拦截发布。",
+        },
+      ],
+      ctaEyebrow: "先用尺子说话 · ¥0 免费问题评估",
+      ctaTitle: "开训之前，先把 3 个真实翻车例子发过来。",
+      ctaDesc: "如果收紧 Prompt、加解析兜底或补 RAG 就能解决，我们 1–2 个工作日内 ¥0 免费直说，不硬卖微调；确实值得训，先 ¥10 限时排队跑通 30–50 题基线或 ¥99 LoRA 小试验（零预付定金，交付验收后再结账）。",
+      ctaPrimary: "发 3 个真实失败例子",
+      ctaSecondary: "查看完整样例报告",
+    };
+
+const tableStyle = `--label-2: "${t.cols[1]}"; --label-3: "${t.cols[2]}"; --label-4: "${t.cols[3]}"; --label-5: "${t.cols[4]}";`;
+---
+
+<section class="note-hero">
+  <div class="container">
+    <div class="note-header">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h1 class="note-title">{t.h1}</h1>
+      <p class="note-lead">{t.lead}</p>
+      <p class="note-back">
+        <a href={samplesHref}>{t.backToSamples}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <article class="note-article">
+      <section class="note-block">
+        <div class="section-label"><span class="num">{t.s1Num}</span><span class="txt">{t.s1Title}</span></div>
+        <h2 class="note-h2">{t.s1Title}</h2>
+        <p>{t.s1P1}</p>
+        <ul class="note-list">
+          {t.s1Facts.map((fact) => <li>{fact}</li>)}
+        </ul>
+      </section>
+
+      <section class="note-block">
+        <div class="section-label"><span class="num">{t.s2Num}</span><span class="txt">{t.s2Title}</span></div>
+        <h2 class="note-h2">{t.s2Title}</h2>
+        <p>{t.s2P1}</p>
+        <p>{t.s2P2}</p>
+      </section>
+    </article>
+
+    <div class="note-table-wrap" tabindex="0" role="region" aria-labelledby="note-eval-caption">
+      <table class="note-table" style={tableStyle}>
+        <caption id="note-eval-caption">{t.tableCaption}</caption>
+        <thead>
+          <tr>
+            {t.cols.map((col) => <th scope="col">{col}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            t.rows.map((row) => (
+              <tr class:list={[{ total: row.total }]}>
+                <th scope="row">{row.dim}</th>
+                <td>{row.base}</td>
+                <td><strong>{row.after}</strong></td>
+                <td class="delta-cell">{row.delta}</td>
+                <td>{row.gate}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <article class="note-article">
+      <section class="note-block">
+        <div class="section-label"><span class="num">{t.s3Num}</span><span class="txt">{t.s3Title}</span></div>
+        <h2 class="note-h2">{t.s3Title}</h2>
+        <p>{t.s3P1}</p>
+        <div class="failure-cards">
+          {
+            t.failures.map((item) => (
+              <div class="failure-card">
+                <p class="failure-id">{item.id}</p>
+                <h3>{item.title}</h3>
+                <p>{item.detail}</p>
+              </div>
+            ))
+          }
+        </div>
+        <blockquote class="wins-quote">
+          <p>{t.winsNote}</p>
+        </blockquote>
+      </section>
+
+      <section class="note-block">
+        <div class="section-label"><span class="num">{t.s4Num}</span><span class="txt">{t.s4Title}</span></div>
+        <h2 class="note-h2">{t.s4Title}</h2>
+        <ul class="checks-list">
+          {
+            t.checks.map((item) => (
+              <li>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="note-cta-panel">
+      <div class="note-cta-copy">
+        <p class="eyebrow">{t.ctaEyebrow}</p>
+        <h2 class="note-cta-title">{t.ctaTitle}</h2>
+        <p class="note-cta-desc">{t.ctaDesc}</p>
+      </div>
+      <div class="note-cta-actions">
+        <a class="button light" href={contactHref}>{t.ctaPrimary} <span aria-hidden="true">→</span></a>
+        <a class="button ghost-light" href={samplesHref}>{t.ctaSecondary}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .note-hero {
+    padding: 5rem 0 3rem;
+  }
+
+  .note-header {
+    max-width: 65ch;
+  }
+
+  .note-header .eyebrow {
+    margin-bottom: 1.25rem;
+  }
+
+  .note-title {
+    font-size: clamp(2rem, 1.25rem + 2.8vw, 3.25rem);
+    line-height: 1.12;
+    text-wrap: balance;
+    margin-bottom: 1.5rem;
+  }
+
+  .note-lead {
+    font-size: clamp(1.0625rem, 0.95rem + 0.55vw, 1.25rem);
+    line-height: 1.65;
+    color: var(--muted);
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .note-back {
+    margin-top: 1.25rem;
+    font-size: 0.9375rem;
+    color: var(--accent);
+  }
+
+  .note-back a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+
+  .note-article {
+    max-width: 65ch;
+    text-align: start;
+    line-height: 1.65;
+    overflow-wrap: break-word;
+  }
+
+  .note-article h1,
+  .note-article h2,
+  .note-article h3,
+  .note-table th {
+    text-wrap: balance;
+  }
+
+  .note-article p,
+  .note-article li,
+  .note-article blockquote {
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .note-block + .note-block {
+    margin-top: 3.5rem;
+  }
+
+  .note-h2 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+    line-height: 1.2;
+    margin-bottom: 1.25rem;
+  }
+
+  .note-block > p + p {
+    margin-top: 1rem;
+  }
+
+  .note-block p,
+  .note-list li,
+  .checks-list p {
+    font-size: 1rem;
+    color: var(--ink-2);
+  }
+
+  .note-list {
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .note-list li {
+    padding: 0.875rem 0 0.875rem 1.125rem;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+
+  .note-list li::before {
+    content: "·";
+    content: "·" / "";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .note-table-wrap {
+    container-type: inline-size;
+    max-inline-size: 100%;
+    overflow: auto;
+    margin: 2.25rem 0 3.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+
+  .note-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+  }
+
+  .note-table caption {
+    text-align: left;
+    padding: 1rem 1.125rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    background: var(--white);
+  }
+
+  .note-table thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--bg);
+  }
+
+  .note-table thead th {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 0.875rem 1.125rem;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  .note-table tbody th,
+  .note-table td {
+    padding: 0.9375rem 1.125rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.875rem;
+    color: var(--ink-2);
+    vertical-align: top;
+    font-weight: 400;
+  }
+
+  .note-table tbody tr:last-child th,
+  .note-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .note-table tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    background: var(--white);
+    font-weight: 600;
+    color: var(--ink);
+    z-index: 1;
+  }
+
+  .note-table tr.total th,
+  .note-table tr.total td {
+    background: var(--bg-soft);
+    font-weight: 600;
+  }
+
+  .delta-cell {
+    color: var(--ink);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  @container (width < 600px) {
+    .note-table,
+    .note-table thead,
+    .note-table tbody,
+    .note-table tr,
+    .note-table th,
+    .note-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .note-table thead {
+      display: none;
+    }
+
+    .note-table tr {
+      padding: 0.875rem 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .note-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .note-table tbody th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--bg-soft);
+      padding: 0.625rem 0.75rem;
+      margin-bottom: 0.5rem;
+      border-radius: 0.5rem;
+      border-bottom: 0;
+    }
+
+    .note-table td {
+      border-bottom: 0;
+      padding: 0.3125rem 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .note-table td:nth-child(2)::before {
+      content: var(--label-2) ": ";
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    .note-table td:nth-child(3)::before {
+      content: var(--label-3) ": ";
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    .note-table td:nth-child(4)::before {
+      content: var(--label-4) ": ";
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    .note-table td:nth-child(5)::before {
+      content: var(--label-5) ": ";
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+  }
+
+  .failure-cards {
+    margin-top: 1.5rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .failure-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 0.875rem;
+    padding: 1.25rem;
+  }
+
+  .failure-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 0.375rem;
+  }
+
+  .failure-card h3 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+
+  .failure-card p:last-child {
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+  }
+
+  .wins-quote {
+    margin: 1.75rem 0 0;
+    padding: 1rem 1.25rem;
+    background: var(--bg-soft);
+    border-left: 3px solid var(--ink);
+    border-radius: 0 0.75rem 0.75rem 0;
+  }
+
+  .wins-quote p {
+    font-size: 0.9375rem;
+    color: var(--ink-2);
+  }
+
+  .checks-list {
+    margin-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .checks-list li {
+    padding: 1.125rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .checks-list h3 {
+    font-size: 1.1875rem;
+    line-height: 1.3;
+    margin-bottom: 0.375rem;
+    color: var(--ink);
+  }
+
+  .note-cta-panel {
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 1.75rem;
+    padding: 3.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2.5rem;
+  }
+
+  .note-cta-copy {
+    max-width: 58ch;
+  }
+
+  .note-cta-panel .eyebrow {
+    color: rgba(247, 243, 234, 0.58);
+    margin-bottom: 1rem;
+  }
+
+  .note-cta-title {
+    font-size: clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem);
+    line-height: 1.12;
+    color: var(--bg);
+    text-wrap: balance;
+  }
+
+  .note-cta-desc {
+    color: rgba(247, 243, 234, 0.76);
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .note-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .note-cta-panel :where(a):focus-visible {
+    outline-color: var(--bg);
+  }
+
+  .button.light {
+    background: var(--bg);
+    color: var(--ink);
+    border-color: var(--bg);
+  }
+
+  .button.light:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  @media (max-width: 900px) {
+    .note-cta-panel {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 2.25rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .note-hero {
+      padding: 3.5rem 0 2rem;
+    }
+
+    .note-cta-panel {
+      padding: 1.75rem;
+    }
+  }
+</style>
