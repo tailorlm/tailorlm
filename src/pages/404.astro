@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import "../styles/pages.css";
 ---
 
 <Layout lang="en" title="404 — TailorLM" description="This page does not exist. 这个页面不存在。" noindex={true}>
@@ -15,27 +16,3 @@ import Layout from "../layouts/Layout.astro";
     </div>
   </section>
 </Layout>
-
-<style>
-  .not-found {
-    padding: 120px 0;
-  }
-
-  .not-found .eyebrow {
-    margin-bottom: 20px;
-  }
-
-  .not-found .h1 {
-    margin-bottom: 24px;
-  }
-
-  .not-found .lead {
-    margin-bottom: 32px;
-  }
-
-  .not-found-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-</style>

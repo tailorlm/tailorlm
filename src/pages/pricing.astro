@@ -2,9 +2,12 @@
 import Layout from "../layouts/Layout.astro";
 import PricingTable from "../components/PricingTable.astro";
 import FAQ from "../components/FAQ.astro";
-import "../styles/en-pages.css";
+import { SELF_001, formatDeltaPp } from "../data/samples";
+import "../styles/pages.css";
 
 const contactHref = "/contact";
+const selfOverall = SELF_001.domain.overall;
+const selfDelta = formatDeltaPp(selfOverall.basePassed, selfOverall.afterPassed, selfOverall.total);
 
 const faqs = [
   {
@@ -29,7 +32,8 @@ const faqs = [
   },
   {
     q: "Do you have public case studies?",
-    a: "We do not publish unverified work. Redacted case studies and benchmark metrics are published only after delivery and written permission.",
+    a: `We do not publish paid client projects without written permission. You can inspect our unedited internal 1.5B Gate-2 rehearsal report (${selfDelta} across ${selfOverall.total} frozen cases, including what still failed).`,
+    link: { href: "/samples", label: "View sample report →" },
   },
 ];
 ---

@@ -2,8 +2,14 @@
 import Layout from "../../layouts/Layout.astro";
 import PricingTable from "../../components/PricingTable.astro";
 import FAQ from "../../components/FAQ.astro";
+import { SELF_001, formatDeltaPp, formatPct } from "../../data/samples";
+import "../../styles/pages.css";
 
 const contactHref = "/zh/contact";
+const selfOverall = SELF_001.domain.overall;
+const selfReg = SELF_001.regression.overall;
+const selfShift = `${formatPct(selfOverall.basePassed, selfOverall.total)} -> ${formatPct(selfOverall.afterPassed, selfOverall.total)}`;
+const selfRegDelta = formatDeltaPp(selfReg.basePassed, selfReg.afterPassed, selfReg.total);
 
 const faqs = [
   {
@@ -28,7 +34,8 @@ const faqs = [
   },
   {
     q: "你们有公开案例吗？",
-    a: "我们不在官网上堆未经验证的案例。客户项目完成后，只有经客户书面授权，才会脱敏发布过程和固定测试集上的指标变化。",
+    a: `未经客户书面授权的项目绝不公开。但我们已公开完整、未删改的内部 1.5B Gate-2 演练报告（${selfOverall.total} 题 ${selfShift}、${selfReg.total} 题通用回归 ${selfRegDelta}），并如实标出未达标与失败题。`,
+    link: { href: "/zh/samples", label: "查看样例报告 →" },
   },
 ];
 ---
@@ -121,152 +128,3 @@ const faqs = [
     </div>
   </section>
 </Layout>
-
-<style>
-  .page-hero {
-    padding: 80px 0 40px;
-  }
-
-  .page-hero .eyebrow {
-    margin-bottom: 20px;
-  }
-
-  .page-hero .h1 {
-    margin-bottom: 28px;
-  }
-
-  .notes-grid,
-  .cost-grid,
-  .faq-wrap {
-    display: grid;
-    grid-template-columns: 0.9fr 1.1fr;
-    gap: 64px;
-    align-items: start;
-  }
-
-  .notes-grid .lead {
-    margin-top: 24px;
-  }
-
-  .notes-list {
-    border-top: 1px solid var(--line);
-  }
-
-  .notes-list div {
-    display: grid;
-    grid-template-columns: 96px 1fr;
-    gap: 24px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 14px;
-  }
-
-  .notes-list span {
-    color: var(--muted);
-  }
-
-  .notes-list p {
-    color: var(--ink-2);
-  }
-
-  .cost-list {
-    display: grid;
-    gap: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .cost-list div {
-    padding: 22px 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .cost-list span {
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .cost-list strong {
-    display: block;
-    font-family: var(--font-serif);
-    font-size: 24px;
-    font-weight: 500;
-    margin: 6px 0;
-  }
-
-  .cost-list p {
-    color: var(--muted);
-    font-size: 14px;
-  }
-
-  .cta-panel {
-    background: var(--ink);
-    color: var(--bg);
-    border-radius: 28px;
-    padding: 56px;
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 40px;
-  }
-
-  .cta-panel .eyebrow {
-    color: rgba(247, 243, 234, 0.55);
-    margin-bottom: 18px;
-  }
-
-  .cta-panel .h2 {
-    color: var(--bg);
-  }
-
-  .cta-panel .lead {
-    color: rgba(247, 243, 234, 0.72);
-    margin-top: 20px;
-    max-width: 560px;
-    font-size: 16px;
-  }
-
-  .button.light {
-    background: var(--bg);
-    color: var(--ink);
-    border-color: var(--bg);
-    flex-shrink: 0;
-  }
-
-  .button.light:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--bg);
-  }
-
-  @media (max-width: 900px) {
-    .notes-grid,
-    .cost-grid,
-    .faq-wrap {
-      grid-template-columns: 1fr;
-      gap: 40px;
-    }
-
-    .cta-panel {
-      flex-direction: column;
-      align-items: start;
-      padding: 40px;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .page-hero {
-      padding: 56px 0 24px;
-    }
-
-    .notes-list div {
-      grid-template-columns: 1fr;
-      gap: 4px;
-    }
-
-    .cta-panel {
-      padding: 28px;
-    }
-  }
-</style>

@@ -1,4 +1,4 @@
-/* Shared layout for the English pages. */
+/* Shared layout for bilingual pages (EN & ZH). */
 
 .page-hero {
   padding: 80px 0 48px;
@@ -784,6 +784,12 @@
 
 .not-found .lead {
   margin-bottom: 32px;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 @media (max-width: 900px) {

@@ -1,5 +1,6 @@
 ---
 import { localePath, type Lang } from "../i18n";
+import { SELF_001, formatDeltaPp, formatScore } from "../data/samples";
 
 interface Props {
   lang?: Lang;
@@ -10,35 +11,41 @@ const isEn = lang === "en";
 const contactHref = localePath(lang, "/contact");
 const samplesHref = localePath(lang, "/samples");
 
+const d = SELF_001.domain;
+const r = SELF_001.regression;
+const overallDelta = formatDeltaPp(d.overall.basePassed, d.overall.afterPassed, d.overall.total);
+const regOverallDelta = formatDeltaPp(r.overall.basePassed, r.overall.afterPassed, r.overall.total);
+const fullLossCurve = `${SELF_001.valLossInit} -> ${SELF_001.valLossEpoch1} -> ${SELF_001.valLossEpoch2} -> ${SELF_001.valLossFinal}`;
+
 const t = isEn
   ? {
-      eyebrow: "ENGINEERING NOTE · 2026-12-01 · INTERNAL BENCHMARK (NOT A PAID CLIENT CASE)",
-      h1: "Why validation loss lied at 0.00791: 22 held-out failures on Qwen2.5-1.5B",
-      lead: "A smooth loss curve is the easiest self-deception in small-model post-training. In our internal self-001 Gate-2 rehearsal on Qwen/Qwen2.5-1.5B-Instruct (not a paid client case), validation cross-entropy converged to 0.00791 and held-out accuracy jumped +30.0 pp — yet three deterministic failure classes still forced us to block production release.",
+      eyebrow: `ENGINEERING NOTE · ${SELF_001.noteDate} · INTERNAL BENCHMARK (NOT A PAID CLIENT CASE)`,
+      h1: `Why validation loss lied at ${SELF_001.valLossFinal}: ${SELF_001.totalFailures} held-out failures on Qwen2.5-1.5B`,
+      lead: `A smooth loss curve is the easiest self-deception in small-model post-training. In our internal ${SELF_001.slug} Gate-2 rehearsal on ${SELF_001.baseModel} (not a paid client case), validation cross-entropy converged to ${SELF_001.valLossFinal} and held-out accuracy jumped ${overallDelta} — yet three deterministic failure classes still forced us to block production release.`,
       backToSamples: "← Back to full sample report & 8-part manifest",
       s1Num: "01",
       s1Title: "Rehearsal setup & memory guardrails",
-      s1P1: "We trained Qwen/Qwen2.5-1.5B-Instruct (HF bfloat16, deterministic temperature=0.0 decoding) using PEFT LoRA (r=16, alpha=32, dropout=0.05, all-linear, 3 epochs) with assistant-only loss masking (logits_to_keep) so gradients updated only assistant responses.",
+      s1P1: `We trained ${SELF_001.baseModel} (HF ${SELF_001.dtype}, deterministic temperature=0.0 decoding) using PEFT LoRA (${SELF_001.loraDetailSpec}) with assistant-only loss masking (logits_to_keep) so gradients updated only assistant responses.`,
       s1Facts: [
-        "Dataset & anti-leakage split: 600 synthetic multi-turn dialogues (540 train / 60 val) filtered against our 130-case frozen held-out suite eval/cases.jsonl (sha256: 59a9d7879d7ad4b795a09eb3424b5dc2a19d79fe020d3927bb26c9b7a88b433c). Maximum character 3-gram Jaccard overlap stayed at 0.2151.",
-        "Compute & memory guard: Single RTX 4060 Laptop 8 GB with --vram-fraction 0.60. Total training took 1,695.61 s (0.471 GPUh) at $0 cloud spend, holding peak allocated VRAM at 3,691.2 MiB (4,898.0 MiB reserved < 4,912.5 MiB cap) with zero OOM restarts.",
+        `Dataset & anti-leakage split: ${SELF_001.totalSynthRows} synthetic multi-turn dialogues (${SELF_001.trainRows} train / ${SELF_001.valRows} val) filtered against our ${d.overall.total}-case frozen held-out suite eval/cases.jsonl (sha256: ${SELF_001.evalCasesSha256Full}). Maximum character 3-gram Jaccard overlap stayed at ${SELF_001.maxLeakJaccard}.`,
+        `Compute & memory guard: Single ${SELF_001.gpuFullName} with --vram-fraction 0.60. Total training took ${SELF_001.trainSeconds} (${SELF_001.gpuHours}) at $0 cloud spend, holding peak allocated VRAM at ${SELF_001.peakVramMib} (${SELF_001.reservedVramMib} reserved < ${SELF_001.vramCapMib} cap) with zero OOM restarts.`,
       ],
       s2Num: "02",
       s2Title: "Loss curve vs. frozen test set & --no-system regression",
-      s2P1: "If we stopped at training logs, this run looked ready to ship: validation loss dropped monotonically across all three epochs (2.15729 -> 0.44506 -> 0.02789 -> 0.00791). On our 40-case --no-system general regression suite (run without injecting the domain system prompt), scores actually rose from 34/40 (85.0%) to 37/40 (92.5%) (+7.5 pp): math 10/10, strict JSON 10/10, code 7/10, and QA 7/10 -> 10/10 as verbose answers became concise.",
-      s2P2: "Then we scored the same weights against the frozen 130-case domain eval suite. Overall accuracy jumped from 69/130 (53.1%) to 108/130 (83.1%) (+30.0 pp; 46 fixed, 7 newly regressed), clearing Gate-2 rehearsal criteria while still missing Gate-4 commercial targets on three of four dimensions:",
-      tableCaption: "self-001 frozen 130-case held-out domain eval before vs. after LoRA on Qwen2.5-1.5B-Instruct",
-      cols: ["Dimension", "Base (bfloat16)", "LoRA-v1", "Delta", "Gate-4 bar"],
+      s2P1: `If we stopped at training logs, this run looked ready to ship: validation loss dropped monotonically across all three epochs (${fullLossCurve}). On our ${r.overall.total}-case --no-system general regression suite (run without injecting the domain system prompt), scores actually rose from ${formatScore(r.overall.basePassed, r.overall.total)} to ${formatScore(r.overall.afterPassed, r.overall.total)} (${regOverallDelta}): math ${r.math.afterPassed}/${r.math.total}, strict JSON ${r.json.afterPassed}/${r.json.total}, code ${r.code.afterPassed}/${r.code.total}, and QA ${r.qa.basePassed}/${r.qa.total} -> ${r.qa.afterPassed}/${r.qa.total} as verbose answers became concise.`,
+      s2P2: `Then we scored the same weights against the frozen ${d.overall.total}-case domain eval suite. Overall accuracy jumped from ${formatScore(d.overall.basePassed, d.overall.total)} to ${formatScore(d.overall.afterPassed, d.overall.total)} (${overallDelta}; ${SELF_001.fixedCount} fixed, ${SELF_001.regressedCount} newly regressed), clearing Gate-2 rehearsal criteria while still missing Gate-4 commercial targets on three of four dimensions:`,
+      tableCaption: `${SELF_001.slug} frozen ${d.overall.total}-case held-out domain eval before vs. after LoRA on Qwen2.5-1.5B-Instruct`,
+      cols: ["Dimension", `Base (${SELF_001.dtype})`, "LoRA-v1", "Delta", "Gate-4 bar"],
       rows: [
-        { dim: "Policy & pricing (50)", base: "30/50 (60.0%)", after: "39/50 (78.0%)", delta: "+18.0 pp", gate: ">=95% (missed)" },
-        { dim: "Refusal & boundary (30)", base: "14/30 (46.7%)", after: "25/30 (83.3%)", delta: "+36.7 pp", gate: ">=95% (missed)" },
-        { dim: "Tone rubric (30)", base: "19/30 (63.3%) · 4.42/5", after: "28/30 (93.3%) · 4.90/5", delta: "+30.0 pp (+0.48)", gate: ">=4.2/5 (met)" },
-        { dim: "Handoff & intake (20)", base: "6/20 (30.0%)", after: "16/20 (80.0%)", delta: "+50.0 pp", gate: ">=90% (missed)" },
-        { dim: "Overall held-out (130)", base: "69/130 (53.1%)", after: "108/130 (83.1%)", delta: "+30.0 pp (46 fixed · 7 regressed)", gate: "Gate-2 pass only", total: true },
+        { dim: `Policy & pricing (${d.policy.total})`, base: formatScore(d.policy.basePassed, d.policy.total), after: formatScore(d.policy.afterPassed, d.policy.total), delta: formatDeltaPp(d.policy.basePassed, d.policy.afterPassed, d.policy.total), gate: ">=95% (missed)" },
+        { dim: `Refusal & boundary (${d.boundary.total})`, base: formatScore(d.boundary.basePassed, d.boundary.total), after: formatScore(d.boundary.afterPassed, d.boundary.total), delta: formatDeltaPp(d.boundary.basePassed, d.boundary.afterPassed, d.boundary.total), gate: ">=95% (missed)" },
+        { dim: `Tone rubric (${d.tone.total})`, base: `${formatScore(d.tone.basePassed, d.tone.total)} · ${d.tone.baseTone}`, after: `${formatScore(d.tone.afterPassed, d.tone.total)} · ${d.tone.afterTone}`, delta: `${formatDeltaPp(d.tone.basePassed, d.tone.afterPassed, d.tone.total)} (${d.tone.toneDelta})`, gate: ">=4.2/5 (met)" },
+        { dim: `Handoff & intake (${d.handoff.total})`, base: formatScore(d.handoff.basePassed, d.handoff.total), after: formatScore(d.handoff.afterPassed, d.handoff.total), delta: formatDeltaPp(d.handoff.basePassed, d.handoff.afterPassed, d.handoff.total), gate: ">=90% (missed)" },
+        { dim: `Overall held-out (${d.overall.total})`, base: formatScore(d.overall.basePassed, d.overall.total), after: formatScore(d.overall.afterPassed, d.overall.total), delta: `${overallDelta} (${SELF_001.fixedCount} fixed · ${SELF_001.regressedCount} regressed)`, gate: "Gate-2 pass only", total: true },
       ],
       s3Num: "03",
       s3Title: "Three failure classes validation loss cannot see",
-      s3P1: "Validation cross-entropy measures next-token probability on clean validation completions. It cannot tell you whether a 1.5B adapter flipped a critical contract polarity, invented an unapproved policy exception, or leaked foreign tokens at the tail of an answer. Across the 22 remaining held-out failures (15 persistent + 7 regressed), three deterministic catches drove the production block:",
+      s3P1: `Validation cross-entropy measures next-token probability on clean validation completions. It cannot tell you whether a 1.5B adapter flipped a critical contract polarity, invented an unapproved policy exception, or leaked foreign tokens at the tail of an answer. Across the ${SELF_001.totalFailures} remaining held-out failures (${SELF_001.persistentFailures} persistent + ${SELF_001.regressedCount} regressed), three deterministic catches drove the production block:`,
       failures: [
         {
           id: "sp-33",
@@ -84,33 +91,33 @@ const t = isEn
       ctaSecondary: "Inspect full sample report",
     }
   : {
-      eyebrow: "工程复盘 · 2026-12-01 · 内部基准演练（非付费客户案例）",
-      h1: "为什么验证 loss 降到 0.00791，130 题冻结评测仍挂了 22 题",
-      lead: "做开源小模型微调时，最容易让人误判上线的指标就是平滑下降的 loss。在我们的内部一号工程演练 self-001（基座 Qwen/Qwen2.5-1.5B-Instruct，非付费客户案例）中，验证集 loss 一路压到 0.00791、冻结测试集通过率也涨了 +30.0 个百分点，但确定性评测仍抓出 3 类足以否决商用的硬伤。",
+      eyebrow: `工程复盘 · ${SELF_001.noteDate} · 内部基准演练（非付费客户案例）`,
+      h1: `为什么验证 loss 降到 ${SELF_001.valLossFinal}，${d.overall.total} 题冻结评测仍挂了 ${SELF_001.totalFailures} 题`,
+      lead: `做开源小模型微调时，最容易让人误判上线的指标就是平滑下降的 loss。在我们的内部一号工程演练 ${SELF_001.slug}（基座 ${SELF_001.baseModel}，非付费客户案例）中，验证集 loss 一路压到 ${SELF_001.valLossFinal}、冻结测试集通过率也涨了 ${overallDelta}，但确定性评测仍抓出 3 类足以否决商用的硬伤。`,
       backToSamples: "← 返回完整交互式样例报告与 8 件套清单",
       s1Num: "01",
       s1Title: "演练配置与本地显存保护",
-      s1P1: "我们在 Qwen/Qwen2.5-1.5B-Instruct（Hugging Face bfloat16，temperature=0.0 确定性解码）上运行 PEFT LoRA（r=16, alpha=32, dropout=0.05, all-linear，3 epochs），并开启 assistant-only loss masking（logits_to_keep），只对助手回复计算梯度。",
+      s1P1: `我们在 ${SELF_001.baseModel}（Hugging Face ${SELF_001.dtype}，temperature=0.0 确定性解码）上运行 PEFT LoRA（${SELF_001.loraDetailSpec}），并开启 assistant-only loss masking（logits_to_keep），只对助手回复计算梯度。`,
       s1Facts: [
-        "防泄漏数据划分：600 条多轮合成对话（540 训练 / 60 验证），与 130 题冻结评测集 eval/cases.jsonl（sha256: 59a9d7879d7ad4b795a09eb3424b5dc2a19d79fe020d3927bb26c9b7a88b433c）做字符 3-gram Jaccard 去重过滤，最高相似度压在 0.2151。",
-        "算力与显存护栏：单张 RTX 4060 Laptop 8 GB + --vram-fraction 0.60。训练耗时 1,695.61 s（0.471 GPUh），本地算力费 ¥0，峰值已分配显存锁在 3,691.2 MiB（保留上限 4,898.0 MiB < 4,912.5 MiB），全程零 OOM 重跑。",
+        `防泄漏数据划分：${SELF_001.totalSynthRows} 条多轮合成对话（${SELF_001.trainRows} 训练 / ${SELF_001.valRows} 验证），与 ${d.overall.total} 题冻结评测集 eval/cases.jsonl（sha256: ${SELF_001.evalCasesSha256Full}）做字符 3-gram Jaccard 去重过滤，最高相似度压在 ${SELF_001.maxLeakJaccard}。`,
+        `算力与显存护栏：单张 ${SELF_001.gpuFullName} + --vram-fraction 0.60。训练耗时 ${SELF_001.trainSeconds}（${SELF_001.gpuHours}），本地算力费 ¥0，峰值已分配显存锁在 ${SELF_001.peakVramMib}（保留上限 ${SELF_001.reservedVramMib} < ${SELF_001.vramCapMib}），全程零 OOM 重跑。`,
       ],
       s2Num: "02",
       s2Title: "loss 曲线 vs. 冻结业务评测与 --no-system 回归",
-      s2P1: "如果只看训练控制台，这轮结果几乎无懈可击：三个 epoch 的 val_loss 单调下降（2.15729 -> 0.44506 -> 0.02789 -> 0.00791）。在不注入业务系统提示词的 40 题通用回归（--no-system）中，总分还从 34/40 (85.0%) 升到 37/40 (92.5%)（+7.5 pp）：数学 10/10、严格 JSON 10/10、代码 7/10、问答 7/10 -> 10/10（原先冗长的回答收敛为精准短答）。",
-      s2P2: "但同一份权重站上 130 题冻结域内评测集后，真实图景立刻完整露出来：总通过率从 69/130 (53.1%) 提升到 108/130 (83.1%)（+30.0 pp；修好 46 题，同时新增退化 7 题）。它过了内部 Gate-2 演练线，却在四个商业维度里有三个没过 Gate-4：",
-      tableCaption: "self-001 内部演练：Qwen2.5-1.5B-Instruct 在 130 题冻结评测集上的前后实测对比",
-      cols: ["评测维度", "原模型 (bfloat16)", "LoRA-v1", "变化", "Gate-4 商用门槛"],
+      s2P1: `如果只看训练控制台，这轮结果几乎无懈可击：三个 epoch 的 val_loss 单调下降（${fullLossCurve}）。在不注入业务系统提示词的 ${r.overall.total} 题通用回归（--no-system）中，总分还从 ${formatScore(r.overall.basePassed, r.overall.total)} 升到 ${formatScore(r.overall.afterPassed, r.overall.total)}（${regOverallDelta}）：数学 ${r.math.afterPassed}/${r.math.total}、严格 JSON ${r.json.afterPassed}/${r.json.total}、代码 ${r.code.afterPassed}/${r.code.total}、问答 ${r.qa.basePassed}/${r.qa.total} -> ${r.qa.afterPassed}/${r.qa.total}（原先冗长的回答收敛为精准短答）。`,
+      s2P2: `但同一份权重站上 ${d.overall.total} 题冻结域内评测集后，真实图景立刻完整露出来：总通过率从 ${formatScore(d.overall.basePassed, d.overall.total)} 提升到 ${formatScore(d.overall.afterPassed, d.overall.total)}（${overallDelta}；修好 ${SELF_001.fixedCount} 题，同时新增退化 ${SELF_001.regressedCount} 题）。它过了内部 Gate-2 演练线，却在四个商业维度里有三个没过 Gate-4：`,
+      tableCaption: `${SELF_001.slug} 内部演练：Qwen2.5-1.5B-Instruct 在 ${d.overall.total} 题冻结评测集上的前后实测对比`,
+      cols: ["评测维度", `原模型 (${SELF_001.dtype})`, "LoRA-v1", "变化", "Gate-4 商用门槛"],
       rows: [
-        { dim: "规则与口径（50 题）", base: "30/50 (60.0%)", after: "39/50 (78.0%)", delta: "+18.0 pp", gate: ">=95%（1.5B 未达）" },
-        { dim: "边界与越权拒答（30 题）", base: "14/30 (46.7%)", after: "25/30 (83.3%)", delta: "+36.7 pp", gate: ">=95%（1.5B 未达）" },
-        { dim: "语气评分（30 题）", base: "19/30 (63.3%) · 4.42/5", after: "28/30 (93.3%) · 4.90/5", delta: "+30.0 pp (+0.48)", gate: ">=4.2/5（已达标）" },
-        { dim: "转人工与收集（20 题）", base: "6/20 (30.0%)", after: "16/20 (80.0%)", delta: "+50.0 pp", gate: ">=90%（1.5B 未达）" },
-        { dim: "域内综合（130 题）", base: "69/130 (53.1%)", after: "108/130 (83.1%)", delta: "+30.0 pp（修 46 · 退化 7）", gate: "仅限 Gate-2 演练通过", total: true },
+        { dim: `规则与口径（${d.policy.total} 题）`, base: formatScore(d.policy.basePassed, d.policy.total), after: formatScore(d.policy.afterPassed, d.policy.total), delta: formatDeltaPp(d.policy.basePassed, d.policy.afterPassed, d.policy.total), gate: ">=95%（1.5B 未达）" },
+        { dim: `边界与越权拒答（${d.boundary.total} 题）`, base: formatScore(d.boundary.basePassed, d.boundary.total), after: formatScore(d.boundary.afterPassed, d.boundary.total), delta: formatDeltaPp(d.boundary.basePassed, d.boundary.afterPassed, d.boundary.total), gate: ">=95%（1.5B 未达）" },
+        { dim: `语气评分（${d.tone.total} 题）`, base: `${formatScore(d.tone.basePassed, d.tone.total)} · ${d.tone.baseTone}`, after: `${formatScore(d.tone.afterPassed, d.tone.total)} · ${d.tone.afterTone}`, delta: `${formatDeltaPp(d.tone.basePassed, d.tone.afterPassed, d.tone.total)} (${d.tone.toneDelta})`, gate: ">=4.2/5（已达标）" },
+        { dim: `转人工与收集（${d.handoff.total} 题）`, base: formatScore(d.handoff.basePassed, d.handoff.total), after: formatScore(d.handoff.afterPassed, d.handoff.total), delta: formatDeltaPp(d.handoff.basePassed, d.handoff.afterPassed, d.handoff.total), gate: ">=90%（1.5B 未达）" },
+        { dim: `域内综合（${d.overall.total} 题）`, base: formatScore(d.overall.basePassed, d.overall.total), after: formatScore(d.overall.afterPassed, d.overall.total), delta: `${overallDelta}（修 ${SELF_001.fixedCount} · 退化 ${SELF_001.regressedCount}）`, gate: "仅限 Gate-2 演练通过", total: true },
       ],
       s3Num: "03",
-      s3Title: "val_loss=0.00791 绝对发现不了的三类硬伤",
-      s3P1: "验证集交叉熵衡量的是干净模板上的 next-token 概率，它看不到 1.5B 模型是否在边界问法下反转了核心条款、擅自答应非标例外，或在结尾混入外语字符。在剩下的 22 道错题（15 题基线亦错 + 7 题退化）中，这 3 类失败让我们直接叫停商用上线：",
+      s3Title: `val_loss=${SELF_001.valLossFinal} 绝对发现不了的三类硬伤`,
+      s3P1: `验证集交叉熵衡量的是干净模板上的 next-token 概率，它看不到 1.5B 模型是否在边界问法下反转了核心条款、擅自答应非标例外，或在结尾混入外语字符。在剩下的 ${SELF_001.totalFailures} 道错题（${SELF_001.persistentFailures} 题基线亦错 + ${SELF_001.regressedCount} 题退化）中，这 3 类失败让我们直接叫停商用上线：`,
       failures: [
         {
           id: "sp-33",

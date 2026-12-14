@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import { site } from "../../config";
+import "../../styles/pages.css";
 ---
 
 <Layout
@@ -48,43 +49,3 @@ import { site } from "../../config";
     </div>
   </section>
 </Layout>
-
-<style>
-  .page-hero {
-    padding: 80px 0 40px;
-  }
-
-  .page-hero .eyebrow {
-    margin-bottom: 20px;
-  }
-
-  .page-hero .h1 {
-    margin-bottom: 16px;
-    font-size: clamp(44px, 6vw, 72px);
-  }
-
-  .legal {
-    max-width: 760px;
-  }
-
-  .legal h2 {
-    font-size: 26px;
-    margin: 36px 0 12px;
-  }
-
-  .legal h2:first-child {
-    margin-top: 0;
-  }
-
-  .legal p {
-    color: var(--muted);
-    font-size: 15px;
-    margin-bottom: 12px;
-  }
-
-  .legal a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-</style>

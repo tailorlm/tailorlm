@@ -2,9 +2,12 @@
 import Layout from "../layouts/Layout.astro";
 import PricingTable from "../components/PricingTable.astro";
 import FAQ from "../components/FAQ.astro";
-import "../styles/en-pages.css";
+import { SELF_001, formatDeltaPp } from "../data/samples";
+import "../styles/pages.css";
 
 const contactHref = "/contact";
+const selfOverall = SELF_001.domain.overall;
+const selfDelta = formatDeltaPp(selfOverall.basePassed, selfOverall.afterPassed, selfOverall.total);
 
 const faqs = [
   {
@@ -17,7 +20,8 @@ const faqs = [
   },
   {
     q: "Do you have public case studies?",
-    a: "No paid client projects are published without written permission. You can inspect our unedited internal 1.5B Gate-2 rehearsal report on the Samples page — including where scores rose (+30.0 pp across 130 cases) and where the model still failed.",
+    a: `No paid client projects are published without written permission. You can inspect our unedited internal 1.5B Gate-2 rehearsal report — including where scores rose (${selfDelta} across ${selfOverall.total} cases) and where the model still failed.`,
+    link: { href: "/samples", label: "Inspect sample report →" },
   },
   {
     q: "Is our data safe?",
