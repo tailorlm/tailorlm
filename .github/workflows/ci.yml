@@ -17,6 +17,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Host-path hygiene check
+        run: |
+          python3 - <<'PY'
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          patterns = (
+              re.compile("/" + r"home/[A-Za-z0-9._-]+/"),
+              re.compile("/" + r"Users/[A-Za-z0-9._-]+/"),
+              re.compile("C:\\\\" + r"Users\\\\"),
+          )
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          hits: list[str] = []
+          for rel in tracked:
+              p = Path(rel)
+              if not p.is_file() or p.is_symlink():
+                  continue
+              try:
+                  text = p.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              for lineno, line in enumerate(text.splitlines(), 1):
+                  if any(pat.search(line) for pat in patterns):
+                      hits.append(f"{rel}:{lineno}: {line.strip()}")
+          if hits:
+              print("FAIL: machine-local host paths detected:", file=sys.stderr)
+              for hit in hits:
+                  print(f"  - {hit}", file=sys.stderr)
+              sys.exit(1)
+          print(f"Host-path hygiene OK ({len(tracked)} tracked files)")
+          PY
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:

@@ -16,7 +16,7 @@ Install [`nginx.conf`](nginx.conf) and enable the site:
 sudo cp deploy/nginx.conf /etc/nginx/sites-available/tailorlm
 sudo ln -s /etc/nginx/sites-available/tailorlm /etc/nginx/sites-enabled/tailorlm
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d tailorlm.example.com
+sudo certbot --nginx -d tailorlm.mcocdaa.com
 ```
 
 Point the domain's `A`/`AAAA` records at the server before requesting a certificate.
@@ -40,6 +40,6 @@ Put a reverse proxy in front of `127.0.0.1:8080` and terminate TLS with Caddy or
 ## Checks
 
 ```bash
-curl -I https://tailorlm.example.com
-curl -s https://tailorlm.example.com | grep -o '<title>[^<]*'
+curl -I https://tailorlm.mcocdaa.com
+curl -s https://tailorlm.mcocdaa.com | grep -o '<title>[^<]*'
 ```
