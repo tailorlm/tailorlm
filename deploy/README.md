@@ -26,10 +26,10 @@ Point the domain's `A`/`AAAA` records at the server before requesting a certific
 ```bash
 pnpm build
 docker build -t tailorlm-site .
-docker run -d --name tailorlm-site -p 8080:80 --restart unless-stopped tailorlm-site
+docker run -d --name tailorlm-site -p 127.0.0.1:${SITE_PORT:-4321}:80 --restart unless-stopped tailorlm-site
 ```
 
-Put a reverse proxy in front of `127.0.0.1:8080` and terminate TLS with Caddy or Nginx + certbot.
+Put a reverse proxy in front of `127.0.0.1:${SITE_PORT:-4321}` (default `127.0.0.1:4321`) and terminate TLS with Caddy or Nginx + certbot.
 
 ## Cloudflare Pages / Static CDN
 
